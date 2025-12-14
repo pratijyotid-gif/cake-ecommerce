@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cart & Payment</title>
+</head>
+<body>
+
+<h2>Your Cart</h2>
+<ul id="cartItems"></ul>
+
+<h3>Delivery Address (Required)</h3>
+<textarea id="address" placeholder="Enter full delivery address" rows="4" cols="40"></textarea>
+
+<h3>Payment Method</h3>
+<input type="radio" name="pay"> Cash on Delivery <br>
+<input type="radio" name="pay" onclick="showQR()"> Online Payment <br>
+
+<div id="qr" style="display:none;">
+  <h4>Scan QR to Pay</h4>
+  <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=UPI_PAYMENT">
+</div>
+
+<br><br>
+<button onclick="confirmOrder()">Confirm Order</button>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let ul = document.getElementById("cartItems");
+
+cart.forEach(cake => {
+  let li = document.createElement("li");
+  li.innerText = cake;
+  ul.appendChild(li);
+});
+
+function showQR(){
+  document.getElementById("qr").style.display = "block";
+}
+
+function confirmOrder(){
+  const address = document.getElementById("address").value.trim();
+
+  if(address === ""){
+    alert("❌ Address is required");
+    return;
+  }
+
+  fetch("http://localhost:3000/order", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      user: localStorage.getItem("user"),
+      cakes: cart,
+      address: address
+    })
+  })
+  .then(res => res.json())
+  .then(() => {
+    alert("✅ Order confirmed");
+    localStorage.removeItem("cart");
+    location.href = "index.html";
+  });
+}
+</script>
+
+</body>
+</html>
